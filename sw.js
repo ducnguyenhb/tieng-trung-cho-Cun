@@ -2,7 +2,7 @@
 const FILES = {
  "css/app.css": "6a953bd0b1d1",
  "css/fonts.css": "e4a24b98d0f7",
- "data/chars.js": "19d1581d29d0",
+ "data/chars.js": "170497f43be0",
  "data/meta.js": "c2c6729fb889",
  "data/questions.js": "82876e02911b",
  "data/readings.js": "4466a64a65e5",
@@ -28,7 +28,7 @@ const FILES = {
  "data/strokes/7.js": "0c882c508f1f",
  "data/strokes/8.js": "5419e54f6f4a",
  "data/strokes/9.js": "4661fb918853",
- "data/words.js": "7a8d9b63972f",
+ "data/words.js": "3225ae914680",
  "data/writing.js": "ed0188713205",
  "fonts/baloo-2-latin-700-normal.woff2": "3ae9044d8d24",
  "fonts/baloo-2-latin-800-normal.woff2": "07f3c4e6e266",
