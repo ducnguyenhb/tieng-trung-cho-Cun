@@ -1,0 +1,1 @@
+(window.DATA=window.DATA||{}).meta={"version":"thử nghiệm","sources":[{"name":"HSK Sentences Audio (câu ví dụ, âm thanh)","license":"CC BY-SA 4.0","url":"https://github.com/no7z/hsk-sentences-audio"}]};
