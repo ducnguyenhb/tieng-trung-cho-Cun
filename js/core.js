@@ -102,8 +102,10 @@ function pickDaily(n){
  const h=hskNow(),out=[],has=new Set(),push=q=>{if(q&&!has.has(q.id)&&out.length<n){has.add(q.id);out.push(q)}};
  dueRedo().slice(0,Math.ceil(n/3)).forEach(i=>push(rebuild(i)));
  const seen=q=>S.qs[q.id]?S.qs[q.id].n:0;
- const pool=shuffle(D.questions.filter(q=>h.includes(q.lv)&&!q.mock&&(q.part==='doc'||hasVoice()))).sort((a,b)=>seen(a)-seen(b)||(S.kind[b.kind]||0)-(S.kind[a.kind]||0));
- pool.filter(q=>!seen(q)).slice(0,Math.ceil(n*.75)).forEach(push);
+ /* lấy trọn từng nhóm câu chung một bài; ưu tiên câu ngoài bộ thi thử, rồi tới dạng hay sai */
+ const gs=new Map();for(const q of D.questions)if(h.includes(q.lv)&&(q.part==='doc'||hasVoice())){const k=q.group||q.id;gs.has(k)?gs.get(k).push(q):gs.set(k,[q])}
+ const pool=shuffle([...gs.values()].filter(g=>g.every(q=>!seen(q)))).sort((a,b)=>!!a[0].mock-!!b[0].mock||(S.kind[b[0].kind]||0)-(S.kind[a[0].kind]||0));
+ const cap=Math.ceil(n*.75);for(const g of pool)if(out.length+g.length<=cap)g.forEach(push);
  const lw=levelWords(),weak=lw.filter(w=>S.cards[w.id]),fresh=lw.filter(w=>!S.cards[w.id]);
  let t=0;for(const w of shuffle(weak).slice(0,n).concat(shuffle(fresh).slice(0,n*2))){if(out.length>=n)break;push(genQ(w,t++%2?'m':'f'))}
  return out}
