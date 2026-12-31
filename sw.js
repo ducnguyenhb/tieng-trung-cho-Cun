@@ -59,7 +59,7 @@ const FILES = {
  "js/study.js": "5452ad291969",
  "js/ui.js": "24a5543aac06",
  "manifest.webmanifest": "da8c0b19420e",
- "pwa.js": "9cbe42478bcc",
+ "pwa.js": "198f2a459b4b",
  "vendor/ARPHICPL.TXT": "5590533436c7",
  "vendor/hanzi-writer.LICENSE": "7735d83cdf89",
  "vendor/hanzi-writer.min.js": "17b11a1e025b",
@@ -81,6 +81,9 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
       await cache.put(key(f), res);
     }));
   }
+  // Chờ trang đang mở tải xong rồi mới thay bản cũ; pwa.js lo việc tải lại trang đúng lúc.
+  if (self.registration.active) await new Promise((r) => setTimeout(r, 3000));
+  await self.skipWaiting();
 })()));
 
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
