@@ -3,7 +3,7 @@ const FILES = {
  "css/app.css": "6a953bd0b1d1",
  "css/fonts.css": "e4a24b98d0f7",
  "data/chars.js": "1c56b165ff79",
- "data/meta.js": "bed7250ea876",
+ "data/meta.js": "01015be65389",
  "data/questions.js": "58f0b728c359",
  "data/readings.js": "da99d8b4d1f3",
  "data/strokes.js": "81e6d13dcfce",
