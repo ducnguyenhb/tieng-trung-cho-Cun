@@ -33,7 +33,12 @@ const today=()=>S.days[dk()]||(S.days[dk()]={});
 let WID=new Map(),WZ=new Map(),MAXW=1;
 function reindex(){WID=new Map();WZ=new Map();MAXW=1;for(const w of S.custom.concat(D.words)){WID.set(w.id,w);if(!WZ.has(w.z)){WZ.set(w.z,w);MAXW=Math.max(MAXW,[...w.z].length)}}}
 reindex();
-const hskNow=()=>LV[S.profile?S.profile.lv:4].hsk;
+const hskNow=()=>LV[S.profile?S.profile.lv:3].hsk;
+/* cấp thi: cấp cao nhất của mức; cấu trúc đề lấy từ dữ liệu nếu có */
+const exLv=()=>Math.max(...hskNow());
+const EXAM={5:{nghe:[35,25],doc:[35,35],viet:[2,40]},6:{nghe:[40,30],doc:[40,40],viet:[2,45]}};
+const examOf=()=>((D.meta.exam||{})[exLv()])||EXAM[exLv()]||null;
+const examName=()=>'HSK '+(exLv()===7?'7–9':exLv());
 const mix=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 /* thứ tự học trộn đều và cố định, để các từ cùng âm đầu không dồn vào một ngày */
 let lwK='',lwV=[];
