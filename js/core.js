@@ -2,21 +2,27 @@
 'use strict';
 const KEY='hoc-tieng-trung.v1',DAY=864e5;
 const D=Object.assign({words:[],chars:{},questions:[],readings:[],writing:[],speaking:[],meta:{},strokes:{},strokeIx:{}},window.DATA||{});
+/* mỗi cấp HSK là một bậc riêng; bậc 7 là HSK 7–9 vì kỳ thi gộp ba cấp này */
 const LV=[null,
- {n:'1. Mới bắt đầu',h:'Từ số 0 đến HSK 1',s:'HSK 1',hsk:[1],py:'luôn hiện',z:'我喜欢喝茶。',p:'Wǒ xǐhuan hē chá.',v:'Tôi thích uống trà.'},
- {n:'2. Cơ bản',h:'HSK 2–3',s:'HSK 3',hsk:[2,3],py:'hiện ở từ mới',z:'因为下雨，所以我没去跑步。',p:'Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù pǎobù.',v:'Vì trời mưa nên tôi không đi chạy bộ.'},
- {n:'3. Trung cấp',h:'HSK 4–5',s:'HSK 5',hsk:[4,5],py:'chạm để xem',z:'他虽然很忙，但是一直坚持锻炼身体。',p:'',v:'Anh ấy tuy rất bận nhưng vẫn luôn kiên trì rèn luyện sức khỏe.'},
- {n:'4. Trên trung cấp',h:'HSK 6',s:'HSK 6',hsk:[6],py:'chạm để xem',z:'做决定之前，应该先权衡利弊。',p:'',v:'Trước khi quyết định, nên cân nhắc lợi hại.'},
- {n:'5. Nâng cao',h:'HSK 7–9',s:'HSK 7–9',hsk:[7],py:'chạm để xem',z:'与其怨天尤人，不如脚踏实地。',p:'',v:'Thay vì oán trời trách người, chi bằng làm việc thiết thực.'}];
+ {n:'HSK 1',h:'Mới bắt đầu',s:'HSK 1',hsk:[1],py:'luôn hiện',z:'我喜欢喝茶。',p:'Wǒ xǐhuan hē chá.',v:'Tôi thích uống trà.'},
+ {n:'HSK 2',h:'Câu ngắn thường ngày',s:'HSK 2',hsk:[2],py:'hiện ở từ mới',z:'今天比昨天冷，你多穿一点儿。',p:'Jīntiān bǐ zuótiān lěng, nǐ duō chuān yìdiǎnr.',v:'Hôm nay lạnh hơn hôm qua, bạn mặc thêm vào nhé.'},
+ {n:'HSK 3',h:'Hội thoại đời thường',s:'HSK 3',hsk:[3],py:'hiện ở từ mới',z:'因为下雨，所以我没去跑步。',p:'Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù pǎobù.',v:'Vì trời mưa nên tôi không đi chạy bộ.'},
+ {n:'HSK 4',h:'Nêu ý kiến, kể chuyện',s:'HSK 4',hsk:[4],py:'chạm để xem',z:'他虽然很忙，但是一直坚持锻炼身体。',p:'',v:'Anh ấy tuy rất bận nhưng vẫn luôn kiên trì rèn luyện sức khỏe.'},
+ {n:'HSK 5',h:'Bài đọc dài, viết đoạn văn',s:'HSK 5',hsk:[5],py:'chạm để xem',z:'随着手机的普及，写信的人越来越少了。',p:'',v:'Điện thoại ngày càng phổ biến, người viết thư ngày càng ít.'},
+ {n:'HSK 6',h:'Tin tức, công việc, nghị luận',s:'HSK 6',hsk:[6],py:'chạm để xem',z:'做决定之前，应该先权衡利弊。',p:'',v:'Trước khi quyết định, nên cân nhắc lợi hại.'},
+ {n:'HSK 7–9',h:'Tài liệu thật, văn viết',s:'HSK 7–9',hsk:[7],py:'chạm để xem',z:'与其怨天尤人，不如脚踏实地。',p:'',v:'Thay vì oán trời trách người, chi bằng làm việc thiết thực.'}];
+const NPD=15;
 const CAUSE=[['Không nhận ra mặt chữ','Chữ khó của câu này đã vào phần luyện mặt chữ.'],['Nhầm với chữ giống','Chữ khó của câu này đã vào phần luyện mặt chữ, kèm chữ dễ nhầm.'],['Đọc được nhưng không biết nghĩa','Từ khóa của câu này đã vào lịch ôn.'],['Không hiểu ngữ pháp hoặc ý câu','Những đề tới sẽ ưu tiên câu cùng dạng.'],['Hết giờ hoặc đọc ẩu','Những đề tới sẽ ưu tiên câu cùng dạng để bạn luyện với đồng hồ.']];
 
 /* ---- trạng thái ---- */
 const blank=()=>({v:1,profile:null,opts:{pinyin:'auto',size:22,voice:''},cards:{},known:{},skill:{},qs:{},charq:{},kind:{},log:[],exams:[],days:{},drafts:{},reports:[],custom:[],run:null,last:null});
+/* bản cũ có 5 mức gộp; đổi sang cấp HSK cao nhất của mức đó, các phần khác giữ nguyên */
+function upgrade(s){const p=s.profile;if(p&&!p.sc){p.lv=({1:1,2:3,3:5,4:6,5:7})[p.lv]||5;p.sc=2}if(p&&!p.npd)p.npd=NPD;return s}
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?Object.assign(blank(),s):blank()}catch(e){return blank()}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));return s&&s.v===1?upgrade(Object.assign(blank(),s)):blank()}catch(e){return blank()}}
 let saveFailed=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveFailed=false}catch(e){saveFailed=true;if(window.toast)toast('Trình duyệt không lưu được dữ liệu. Hãy tải bản sao lưu trong Cài đặt.')}}
-function validBackup(o){return !!o&&o.v===1&&typeof o.cards==='object'&&o.cards!==null&&Array.isArray(o.log)&&(o.profile===null||(o.profile&&LV[o.profile.lv]))}
+function validBackup(o){return !!o&&o.v===1&&typeof o.cards==='object'&&o.cards!==null&&Array.isArray(o.log)&&(o.profile===null||(!!o.profile&&!!LV[o.profile.lv]))}
 
 /* ---- tiện ích ---- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,7 +39,7 @@ const today=()=>S.days[dk()]||(S.days[dk()]={});
 let WID=new Map(),WZ=new Map(),MAXW=1;
 function reindex(){WID=new Map();WZ=new Map();MAXW=1;for(const w of S.custom.concat(D.words)){WID.set(w.id,w);if(!WZ.has(w.z)){WZ.set(w.z,w);MAXW=Math.max(MAXW,[...w.z].length)}}}
 reindex();
-const hskNow=()=>LV[S.profile?S.profile.lv:3].hsk;
+const hskNow=()=>LV[S.profile?S.profile.lv:5].hsk;
 /* cấp thi: cấp cao nhất của mức; cấu trúc đề lấy từ dữ liệu nếu có */
 const exLv=()=>Math.max(...hskNow());
 const EXAM={5:{nghe:[35,25],doc:[35,35],viet:[2,40]},6:{nghe:[40,30],doc:[40,40],viet:[2,45]}};
@@ -58,18 +64,17 @@ function addCard(id,due=Date.now()){if(!S.cards[id]){S.cards[id]=pack(FSRS.creat
 const inDue=ms=>ms<36e5?Math.max(1,Math.round(ms/6e4))+' phút':ms<DAY?Math.round(ms/36e5)+' giờ':Math.round(ms/DAY)+' ngày';
 const dueCards=()=>{const e=endOfDay();return Object.keys(S.cards).filter(id=>WID.has(id)&&S.cards[id].due<=e&&S.cards[id].r>0).sort((a,b)=>S.cards[a].due-S.cards[b].due)};
 const freshAdded=()=>Object.keys(S.cards).filter(id=>WID.has(id)&&!S.cards[id].r);
-/* từ mới mỗi ngày: chia số từ còn lại cho số ngày tới lúc thi, chừa 2 tuần cuối */
-function newPerDay(){const left=levelWords().filter(w=>!S.cards[w.id]&&!S.known[w.id]).length;if(!left)return 0;const d=S.profile&&S.profile.date?daysTo(S.profile.date)-14:0;const cap=Math.max(3,Math.round((S.profile?S.profile.min:30)/2));return Math.min(left,cap,d>0?Math.max(3,Math.ceil(left/d)):10)}
+/* số từ mới mỗi ngày do người học chọn, mặc định 15 */
+const levelLeft=()=>levelWords().filter(w=>!(S.cards[w.id]&&S.cards[w.id].r)&&!S.known[w.id]);
+const newPerDay=()=>Math.min(levelLeft().length,(S.profile&&S.profile.npd)||NPD);
 function reviewQueue(cap){
- const day=today(),due=dueCards(),fresh=freshAdded();
- // nghỉ lâu ngày: phần ôn dồn được cắt theo số phút, từ mới giảm một nửa
- const backlog=due.length>cap*1.5;const nNew=Math.max(0,Math.min(cap,Math.round(newPerDay()*(backlog?.5:1)))-(day.nw||0));
- const q=due.slice(0,cap).map(id=>({id,t:'due'}));
- const room=Math.max(0,cap-q.length);
- const add=fresh.slice(0,Math.max(room,3)).map(id=>({id,t:'new'}));
- const nw=levelWords().filter(w=>!S.cards[w.id]&&!S.known[w.id]).slice(0,Math.max(0,Math.min(nNew-add.length,room||nNew))).map(w=>({id:w.id,t:'new'}));
- const pr=day.pr?[]:shuffle(lowerWords().filter(w=>!S.cards[w.id]&&!S.known[w.id])).slice(0,room>5?5:0).map(w=>({id:w.id,t:'probe'}));
- return q.concat(add,nw,pr)}
+ const day=today(),due=dueCards(),quota=Math.max(0,((S.profile&&S.profile.npd)||NPD)-(day.nw||0));
+ // luôn chừa chỗ cho từ mới; phần ôn dồn sau nhiều ngày nghỉ được cắt theo số phút, thẻ còn lại chờ hôm sau
+ const q=due.slice(0,Math.max(Math.ceil(cap/2),cap-quota)).map(id=>({id,t:'due'}));
+ const add=freshAdded().slice(0,Math.max(quota,3)),has=new Set(add);
+ const nw=levelLeft().filter(w=>!has.has(w.id)&&!S.cards[w.id]).slice(0,Math.max(0,quota-add.length)).map(w=>w.id);
+ const pr=day.pr||cap<30||q.length>cap/2?[]:shuffle(lowerWords().filter(w=>!S.cards[w.id]&&!S.known[w.id])).slice(0,5).map(w=>({id:w.id,t:'probe'}));
+ return q.concat(add.concat(nw).map(id=>({id,t:'new'})),pr)}
 const mature=id=>S.cards[id]&&S.cards[id].r>0&&S.cards[id].i>=7;
 function levelStats(){return[[1,'HSK 1'],[2,'HSK 2'],[3,'HSK 3'],[4,'HSK 4'],[5,'HSK 5'],[6,'HSK 6'],[7,'HSK 7–9']].map(([l,n])=>{const ws=D.words.filter(w=>w.lv===l),low=l<Math.min(...hskNow());return{l,n,all:ws.length,ok:ws.filter(w=>S.cards[w.id]?mature(w.id):low||S.known[w.id]).length,low}}).filter(x=>x.all)}
 
@@ -123,7 +128,7 @@ function setCause(q,c){
  if(c>2&&first)S.kind[q.kind]=(S.kind[q.kind]||0)+1;
  S.log.push([Date.now(),'e',q.id,c]);save();return msg}
 /* ghép buổi học theo số phút */
-function plan(min){min=min||(S.profile?S.profile.min:30);const p={10:{q:5,c:0,r:0,l:0,m:[5,5,0,0]},20:{q:5,c:0,r:35,l:0,m:[5,6,0,9]},30:{q:8,c:5,r:40,l:0,m:[8,7,7,8]},45:{q:10,c:5,r:50,l:1,m:[10,9,8,10,8]}};return p[min]||p[30]}
+function plan(min){min=min||(S.profile?S.profile.min:30);const p={10:{q:3,c:0,r:15,l:0,m:[3,2,0,5]},20:{q:5,c:0,r:45,l:0,m:[5,5,0,10]},30:{q:8,c:4,r:70,l:0,m:[7,6,4,13]},45:{q:10,c:5,r:100,l:1,m:[9,8,5,16,7]}};return p[min]||p[30]}
 const todayMin=()=>today().min||(S.profile?S.profile.min:30);
 
 /* ---- giọng đọc ---- */
