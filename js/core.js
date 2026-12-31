@@ -1,7 +1,7 @@
 /* Dữ liệu, lưu trữ, lịch ôn, từ điển. Không đụng tới giao diện. */
 'use strict';
 const KEY='hoc-tieng-trung.v1',DAY=864e5;
-const D=Object.assign({words:[],chars:{},questions:[],readings:[],writing:[],meta:{},strokes:{},strokeIx:{}},window.DATA||{});
+const D=Object.assign({words:[],chars:{},questions:[],readings:[],writing:[],speaking:[],meta:{},strokes:{},strokeIx:{}},window.DATA||{});
 const LV=[null,
  {n:'1. Mới bắt đầu',h:'Từ số 0 đến HSK 1',s:'HSK 1',hsk:[1],py:'luôn hiện',z:'我喜欢喝茶。',p:'Wǒ xǐhuan hē chá.',v:'Tôi thích uống trà.'},
  {n:'2. Cơ bản',h:'HSK 2–3',s:'HSK 3',hsk:[2,3],py:'hiện ở từ mới',z:'因为下雨，所以我没去跑步。',p:'Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù pǎobù.',v:'Vì trời mưa nên tôi không đi chạy bộ.'},
