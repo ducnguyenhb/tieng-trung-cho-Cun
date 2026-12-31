@@ -37,7 +37,7 @@ function render(focus){
  route=r;arg=a;document.documentElement.style.setProperty('--zs',S.opts.size+'px');
  const act=document.activeElement,key=act&&act.dataset&&act.dataset.a?`[data-a="${act.dataset.a}"][data-v="${CSS.escape(act.dataset.v||'')}"]`:act&&act.id?'#'+CSS.escape(act.id):'';
  const out=V[r](a);if(out==null)return;$('#app').innerHTML=out;
- const h=$('#app h1');document.title=(h?h.textContent+' · ':'')+'Học tiếng Trung';
+ const h=$('#app h1');document.title='Tiếng Trung cho Cún';
  if(!same||focus){scrollTo(0,0);if(h&&route!=='setup')h.focus({preventScroll:true})}else if(key){const e=$('#app '+key);if(e)e.focus({preventScroll:true})}
  if(V[r].after)V[r].after(a)}
 addEventListener('hashchange',()=>render());
