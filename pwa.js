@@ -5,7 +5,7 @@
   if (!('serviceWorker' in navigator)) return;
   var sw = navigator.serviceWorker, had = !!sw.controller, ready = false, touched = false, bar = null, reg = null, last = 0;
   // Đang làm dở ở các màn hình này thì không tải lại và không hiện thông báo.
-  var busy = function () { return /^#\/(quiz|speak\/|writing\/|review|setup|hanzi|correct|lesson\/)/.test(location.hash); };
+  var busy = function () { return /^#\/(new\b|quiz|speak\/|writing\/|review|setup|hanzi|correct|lesson\/)/.test(location.hash); };
   var home = function () { return /^(#\/?(home)?)?$/.test(location.hash); };
   ['pointerdown', 'keydown', 'input'].forEach(function (t) { addEventListener(t, function () { touched = true; }, true); });
 

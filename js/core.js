@@ -67,14 +67,16 @@ const freshAdded=()=>Object.keys(S.cards).filter(id=>WID.has(id)&&!S.cards[id].r
 /* số từ mới mỗi ngày do người học chọn, mặc định 15 */
 const levelLeft=()=>levelWords().filter(w=>!(S.cards[w.id]&&S.cards[w.id].r)&&!S.known[w.id]);
 const newPerDay=()=>Math.min(levelLeft().length,(S.profile&&S.profile.npd)||NPD);
+/* từ mới của hôm nay: từ vừa thêm từ lỗi hoặc Kho từ đứng trước, rồi tới từ của cấp đang học */
+function newQueue(){
+ const day=today(),quota=Math.max(0,((S.profile&&S.profile.npd)||NPD)+(day.more||0)-(day.nw||0));
+ const add=freshAdded().slice(0,quota);
+ return add.concat(levelLeft().filter(w=>!S.cards[w.id]).slice(0,quota-add.length).map(w=>w.id))}
+/* phần ôn chỉ gồm thẻ đến hạn, cắt theo số phút; thẻ còn lại chờ hôm sau */
 function reviewQueue(cap){
- const day=today(),due=dueCards(),quota=Math.max(0,((S.profile&&S.profile.npd)||NPD)-(day.nw||0));
- // luôn chừa chỗ cho từ mới; phần ôn dồn sau nhiều ngày nghỉ được cắt theo số phút, thẻ còn lại chờ hôm sau
- const q=due.slice(0,Math.max(Math.ceil(cap/2),cap-quota)).map(id=>({id,t:'due'}));
- const add=freshAdded().slice(0,Math.max(quota,3)),has=new Set(add);
- const nw=levelLeft().filter(w=>!has.has(w.id)&&!S.cards[w.id]).slice(0,Math.max(0,quota-add.length)).map(w=>w.id);
+ const day=today(),q=dueCards().slice(0,cap).map(id=>({id,t:'due'}));
  const pr=day.pr||cap<30||q.length>cap/2?[]:shuffle(lowerWords().filter(w=>!S.cards[w.id]&&!S.known[w.id])).slice(0,5).map(w=>({id:w.id,t:'probe'}));
- return q.concat(add.concat(nw).map(id=>({id,t:'new'})),pr)}
+ return q.concat(pr)}
 const mature=id=>S.cards[id]&&S.cards[id].r>0&&S.cards[id].i>=7;
 function levelStats(){return[[1,'HSK 1'],[2,'HSK 2'],[3,'HSK 3'],[4,'HSK 4'],[5,'HSK 5'],[6,'HSK 6'],[7,'HSK 7–9']].map(([l,n])=>{const ws=D.words.filter(w=>w.lv===l),low=l<Math.min(...hskNow());return{l,n,all:ws.length,ok:ws.filter(w=>S.cards[w.id]?mature(w.id):low||S.known[w.id]).length,low}}).filter(x=>x.all)}
 
@@ -84,11 +86,16 @@ function skillTotals(){const t={f:[0,0],s:[0,0],m:[0,0]};for(const s of Object.v
 
 /* ---- luyện mặt chữ ---- */
 function queueChar(c,src){if(!D.chars[c])return false;const q=S.charq[c]||(S.charq[c]={n:0,ok:0});q.src=src;q.due=Date.now();q.n++;return true}
-function todayChars(n=5){
- const e=endOfDay(),r=Object.keys(S.charq).filter(c=>D.chars[c]&&S.charq[c].due<=e).sort((a,b)=>S.charq[b].n-S.charq[a].n);
- const h=hskNow();if(r.length<n)for(const c of Object.keys(D.chars).filter(c=>!S.charq[c]&&h.includes(D.chars[c].lv)).sort((a,b)=>mix(a)-mix(b)).slice(0,n-r.length))r.push(c);
- return r.slice(0,n)}
-function charResult(c,ok){const q=S.charq[c]||(S.charq[c]={n:0,ok:0,src:'HSK'});if(ok){q.ok++;q.due=Date.now()+[1,3,7,16,35][Math.min(q.ok-1,4)]*DAY}else{q.ok=0;q.n++;q.due=Date.now()}const w=WZ.get(c)||(D.chars[c].words||[]).map(z=>WZ.get(z)).find(Boolean);if(w)skill(w.id,'f',ok);S.log.push([Date.now(),'c',c,ok?1:0])}
+/* từ mới của hôm nay, gồm từ đã học và từ chưa tới lượt: bước Học từ mới và phần Mặt chữ dùng chung danh sách này */
+const todayWords=()=>(today().nl||[]).filter(id=>WID.has(id)).concat(newQueue()).map(id=>WID.get(id));
+const wordChars=ws=>[...new Set(ws.flatMap(w=>han(w.z)))].filter(c=>D.chars[c]);
+/* chữ cần luyện lại (chữ sai trong đề đứng đầu), không tính chữ của từ mới */
+function redoChars(n=5){const e=endOfDay();return Object.keys(S.charq).filter(c=>D.chars[c]&&S.charq[c].due<=e).sort((a,b)=>S.charq[b].n-S.charq[a].n).slice(0,n)}
+const charDone=c=>!!S.charq[c]&&S.charq[c].d===dk();
+function todayChars(){
+ const r=[...new Set(redoChars().concat(wordChars(todayWords())))];if(r.length)return r;
+ const h=hskNow();return Object.keys(D.chars).filter(c=>!S.charq[c]&&h.includes(D.chars[c].lv)).sort((a,b)=>mix(a)-mix(b)).slice(0,5)}
+function charResult(c,ok){const q=S.charq[c]||(S.charq[c]={n:0,ok:0,src:'HSK'});if(ok){q.d=dk();q.ok++;q.due=Date.now()+[1,3,7,16,35][Math.min(q.ok-1,4)]*DAY}else{delete q.d;q.ok=0;q.n++;q.due=Date.now()}const w=WZ.get(c)||(D.chars[c].words||[]).map(z=>WZ.get(z)).find(Boolean);if(w)skill(w.id,'f',ok);S.log.push([Date.now(),'c',c,ok?1:0])}
 
 /* ---- soạn đề ---- */
 const short=w=>w.vi.split(/[;；]/)[0].trim();
@@ -128,7 +135,9 @@ function setCause(q,c){
  if(c>2&&first)S.kind[q.kind]=(S.kind[q.kind]||0)+1;
  S.log.push([Date.now(),'e',q.id,c]);save();return msg}
 /* ghép buổi học theo số phút */
-function plan(min){min=min||(S.profile?S.profile.min:30);const p={10:{q:3,c:0,r:15,l:0,m:[3,2,0,5]},20:{q:5,c:0,r:45,l:0,m:[5,5,0,10]},30:{q:8,c:4,r:70,l:0,m:[7,6,4,13]},45:{q:10,c:5,r:100,l:1,m:[9,8,5,16,7]}};return p[min]||p[30]}
+function plan(min){min=min||(S.profile?S.profile.min:30);const n=Math.max(2,Math.round(((S.profile&&S.profile.npd)||NPD)/3));
+ // m: phút cho đề ngắn, chữa đề, chữ từ lỗi, ôn thẻ, bài đọc; n: phút học từ mới, tính theo 15 từ là 5 phút
+ const p={10:{q:3,c:0,r:12,l:0,m:[2,1,0,2]},20:{q:5,c:0,r:35,l:0,m:[4,4,0,7]},30:{q:8,c:4,r:50,l:0,m:[6,4,6,9]},45:{q:10,c:5,r:70,l:1,m:[8,6,8,12,6]}};for(const k in p)p[k].n=n;return p[min]||p[30]}
 const todayMin=()=>today().min||(S.profile?S.profile.min:30);
 
 /* ---- giọng đọc ---- */
