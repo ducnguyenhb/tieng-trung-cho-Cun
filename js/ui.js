@@ -22,10 +22,14 @@ const report=id=>`<button class="lnk" data-a="report" data-v="${esc(id)}">${ic('
 const hear=(t,l='Nghe phát âm')=>`<button class="btn2 ic" data-a="say" data-v="${esc(t)}" aria-label="${l}">${ic('snd',20)}</button>`;
 const bar=(p,c='mi')=>`<div class="bar"><div class="${c}" style="width:${Math.max(0,Math.min(100,p))}%"></div></div>`;
 /* văn bản tiếng Trung chạm được, pinyin theo mức hoặc theo cài đặt */
-function rich(t,hi=[]){const o=S.opts.pinyin,lv=S.profile?S.profile.lv:5,H=new Set(hi);
- return segment(t).map(x=>{if(!x.w)return esc(x.t).replace(/\n/g,'<br>');const h=H.has(x.t);const py=o==='always'||(o==='auto'&&(lv===1||((lv===2||lv===3)&&h)));const b=`<button class="w${h?' hi':''}" data-a="pop" data-v="${esc(x.w.id)}">${esc(x.t)}</button>`;return py?`<ruby>${b}<rt>${esc(x.w.p)}</rt></ruby>`:b}).join('')}
+function rich(t,hi=[],np){const o=S.opts.pinyin,lv=S.profile?S.profile.lv:5,H=new Set(hi);
+ return segment(t).map(x=>{if(!x.w)return esc(x.t).replace(/\n/g,'<br>');const h=H.has(x.t);const py=!np&&(o==='always'||(o==='auto'&&(lv===1||((lv===2||lv===3)&&h))));const b=`<button class="w${h?' hi':''}" data-a="pop" data-v="${esc(x.w.id)}">${esc(x.t)}</button>`;return py?`<ruby>${b}<rt>${esc(x.w.p)}</rt></ruby>`:b}).join('')}
 const hv=w=>w.hv?`Hán Việt: ${esc(w.hv)}`:'<span class="mut">Chưa có âm Hán Việt</span>';
-function wordBox(w){const has=S.cards[w.id];return`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div lang="zh-CN" style="font:700 46px/1.15 var(--z)">${esc(w.z)}</div><button class="btn2 ic" data-a="unpop" aria-label="Đóng">${ic('no',20)}</button></div><div class="row" style="font-size:21px;font-weight:700">${esc(w.p)}${hear(w.z)}</div><div>${hv(w)}</div><div style="font:700 21px/1.3 var(--h)">${esc(w.vi)}</div>${w.ex&&w.ex[0]?`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><span lang="zh-CN" style="font-size:19px">${esc(w.ex[0].z)}</span>${exVi(w.ex[0])}</div>${hearEx(w.ex[0])}</div>`:''}${w.draft?'<div class="mut">Nghĩa chưa được kiểm tra kỹ.</div>':''}<button class="btn" data-a="addw" data-v="${esc(w.id)}"${has?' disabled':''}>${has?'Đã có trong lịch ôn':'Thêm vào lịch ôn'}</button>${report('w:'+w.id)}`}
+/* từ loại: trong ngoặc là cách dùng phụ theo đề cương */
+const POS={'动':'động từ','名':'danh từ','形':'tính từ','副':'phó từ','量':'lượng từ','连':'liên từ','代':'đại từ','介':'giới từ','助':'trợ từ','数':'số từ','数量':'số lượng từ','叹':'thán từ','拟声':'từ tượng thanh','前缀':'tiền tố','后缀':'hậu tố','短语':'cụm từ'};
+const posVi=w=>{const t=(w.pos||'').replace(/）、?（/g,'、').replace(/、?（/g,' (').replace(/）/g,')').replace(/[\u4e00-\u9fff]+/g,k=>POS[k]||k).replace(/、/g,', ').trim();return t?t[0].toUpperCase()+t.slice(1):''};
+const posTag=w=>posVi(w)?`<div><span class="pos">${posVi(w)}</span></div>`:'';
+function wordBox(w){const has=S.cards[w.id];return`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div lang="zh-CN" style="font:700 46px/1.15 var(--z)">${esc(w.z)}</div><button class="btn2 ic" data-a="unpop" aria-label="Đóng">${ic('no',20)}</button></div><div class="row" style="font-size:21px;font-weight:700">${esc(w.p)}${hear(w.z)}</div><div>${hv(w)}</div>${posTag(w)}<div style="font:700 21px/1.3 var(--h)">${esc(w.vi)}</div>${w.ex&&w.ex[0]?`<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="grow"><span lang="zh-CN" style="font-size:19px">${esc(w.ex[0].z)}</span>${exVi(w.ex[0])}</div>${hearEx(w.ex[0])}</div>`:''}${w.draft?'<div class="mut">Nghĩa chưa được kiểm tra kỹ.</div>':''}<button class="btn" data-a="addw" data-v="${esc(w.id)}"${has?' disabled':''}>${has?'Đã có trong lịch ôn':'Thêm vào lịch ôn'}</button>${report('w:'+w.id)}`}
 
 const $=q=>document.querySelector(q);let toastT;
 function toast(t){$('#toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').textContent='',3800)}window.toast=toast;
@@ -45,7 +49,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
 document.addEventListener('input',e=>{const f=e.target.dataset&&I[e.target.dataset.i];if(f)f(e.target.value,e.target)});
 document.addEventListener('change',e=>{const f=e.target.dataset&&A[e.target.dataset.c];if(f)f(e.target.value,e.target)});
 const hearEx=e=>`<button class="btn2 ic" data-a="sayex" data-v="${esc(e.au||'')}|${esc(e.z)}" aria-label="Nghe câu ví dụ">${ic('snd',20)}</button>`;
-const exVi=e=>e.vi?`<div>${esc(e.vi)}</div>`:e.en?`<div class="mut" lang="en">${esc(e.en)}</div>`:'';
+const exVi=e=>(e.p?`<div class="exp">${esc(e.p[0].toUpperCase()+e.p.slice(1))}</div>`:'')+exTr(e);
+const exTr=e=>e.vi?`<div>${esc(e.vi)}</div>`:e.en?`<div class="mut" lang="en">${esc(e.en)}</div>`:'';
 Object.assign(A,{
  sayex:v=>{const i=v.indexOf('|');sayEx(v.slice(i+1),v.slice(0,i))},
  say:t=>{if(!hasVoice())return toast('Máy chưa có giọng đọc tiếng Trung. Xem cách cài trong Cài đặt.');speak(t)},
