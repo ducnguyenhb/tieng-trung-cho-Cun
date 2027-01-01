@@ -28,7 +28,7 @@ const FILES = {
  "data/strokes/7.js": "0c882c508f1f",
  "data/strokes/8.js": "5419e54f6f4a",
  "data/strokes/9.js": "4661fb918853",
- "data/words.js": "012695e31d49",
+ "data/words.js": "2d78fdf27796",
  "data/writing.js": "ed0188713205",
  "fonts/baloo-2-latin-700-normal.woff2": "3ae9044d8d24",
  "fonts/baloo-2-latin-800-normal.woff2": "07f3c4e6e266",
